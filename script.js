@@ -14,7 +14,7 @@ var BBC_CONFIG = {
   });
 })();
 
-/* forms -> FormSubmit (info@), mailto fallback */
+/* forms -> FormSubmit (info@) */
 (function () {
   function wire(formId, errId) {
     var f = document.getElementById(formId);
@@ -43,18 +43,13 @@ var BBC_CONFIG = {
       var json = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
 
       fetch(BBC_CONFIG.formsubmit, { method: 'POST', headers: json, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('formsubmit'); })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function () {
         f.innerHTML = '<div style="text-align:center;padding:40px 0;">' +
           '<h3 style="margin-bottom:10px;">Thanks, we\'ve got it.</h3>' +
           '<p>We\'ll be in touch within one business day. Need us sooner? Call <a href="tel:0419382733" style="color:#D89A1E;font-weight:600;">0419 382 733</a>.</p></div>';
       }).catch(function () {
-        var lines = [];
-        for (var k in data) { lines.push(k + ': ' + data[k]); }
-        var body = 'Hi Brisbane Builders Clean,\n\nI\'d like a quote:\n\n' + lines.join('\n') + '\n\nThanks!';
-        window.location.href = 'mailto:' + BBC_CONFIG.email +
-          '?subject=' + encodeURIComponent('Quote request') + '&body=' + encodeURIComponent(body);
+        if (err) { err.style.display = 'block'; err.innerHTML = 'Sorry, that didn\'t send. Please call <a href="tel:0419382733">0419 382 733</a> or email <a href="mailto:' + BBC_CONFIG.email + '">' + BBC_CONFIG.email + '</a>.'; }
         if (btn) { btn.disabled = false; btn.innerHTML = label; }
       });
     });
